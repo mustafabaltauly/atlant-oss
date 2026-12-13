@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru" data-storage="server"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7f5"><meta name="description" content="Простая карта направлений Атланта. Цветные ветки, понятные пути и следующий шаг."><title>Атлант — карта штаба</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<main class="board-shell" aria-label="Редактируемая карта направлений">
+<aside class="sidebar" aria-label="Штаб">
+ <div class="sidebar-brand"><span aria-hidden="true">А</span><strong>Атлант</strong></div>
+ <nav class="main-menu" aria-label="Главное меню">
+  <button type="button" data-view="map" aria-current="page" title="Карта проектов"><span aria-hidden="true">◇</span><span class="menu-label">Карта проектов</span></button>
+  <button type="button" data-view="structure" title="Структура"><span aria-hidden="true">☷</span><span class="menu-label">Структура</span></button>
+  <button type="button" data-panel="planner" aria-expanded="false" aria-controls="workspace-panel" title="Планер"><span aria-hidden="true">▦</span><span class="menu-label">Планер</span></button>
+  <button type="button" data-panel="tasks" aria-expanded="false" aria-controls="workspace-panel" title="Задачи"><span aria-hidden="true">✓</span><span class="menu-label">Задачи</span></button>
+  <button type="button" data-panel="documents" aria-expanded="false" aria-controls="workspace-panel" title="Документы"><span aria-hidden="true">▤</span><span class="menu-label">Документы</span></button>
+ </nav>
+</aside>
+<section class="board-area" aria-label="Рабочее пространство">
+<div id="viewport" tabindex="0" role="region" aria-label="Карта. Нажми на блок, чтобы выделить его ветку. Масштаб — кнопками, колёсиком или двумя пальцами."><div id="world"><svg id="connections" aria-label="Связи блоков"></svg><div id="nodes"></div></div><div id="structure-tree" hidden aria-label="Дерево блоков"></div></div>
+<header class="toolbar">
+ <div class="board-search" role="search"><input id="board-query" type="search" aria-label="Поиск по карте" placeholder="Найти блок" maxlength="120" autocomplete="off"><div id="board-results" hidden><p id="board-result-count" role="status"></p><ul id="board-result-list"></ul></div></div>
+ <button id="add" class="primary" aria-label="Добавить ветку">＋<span class="tool-caption"> Ветка</span></button>
+ <button id="add-free" aria-label="Создать свободный блок" title="Создать свободный блок">□<span class="tool-caption"> Блок</span></button>
+ <button id="edit" aria-label="Изменить блок"><span aria-hidden="true">✎</span><span class="tool-caption"> Изменить</span></button>
+ <details id="board-menu" class="board-menu"><summary aria-label="Меню доски" title="Меню доски">⋯</summary><div class="menu-panel">
+  <button id="export" type="button">↓ Скачать карту</button>
+  <button id="import" type="button">↑ Загрузить карту</button><input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная тема</button>
+  <p id="storage-note">Изменения сохраняются в этом браузере. Для переноса используй файл карты.</p>
+ </div></details>
+</header>
+<section id="workspace-panel" class="compact-panel" aria-labelledby="panel-title" hidden>
+ <header class="panel-header"><h2 id="panel-title"></h2><div class="panel-actions">
+  <button id="panel-expand" type="button" aria-label="Расширить панель" aria-pressed="false" title="Расширить">↔</button>
+  <button id="panel-collapse" type="button" aria-label="Свернуть панель" title="Свернуть">−</button>
+  <button id="panel-close" type="button" aria-label="Закрыть панель" title="Закрыть">×</button>
+ </div></header>
+ <div id="panel-content" class="panel-content">
+ <section data-panel-content="planner" hidden><nav class="block-tabs calendar-tabs" role="tablist" aria-label="Вид календаря"><button type="button" role="tab" data-calendar-mode="today" aria-selected="false">Сегодня</button><button type="button" role="tab" data-calendar-mode="week" aria-selected="true">Неделя</button><button type="button" role="tab" data-calendar-mode="month" aria-selected="false">Месяц</button></nav><div class="calendar-navigation"><button id="calendar-prev" type="button" aria-label="Предыдущий период">‹</button><span id="calendar-range"></span><button id="calendar-next" type="button" aria-label="Следующий период">›</button><input id="calendar-date" type="date" aria-label="Выбрать дату"></div><div id="calendar-grid" class="calendar-grid"></div><div class="calendar-day-heading"><h3 id="calendar-selected"></h3><button id="calendar-add" type="button">＋ Добавить</button></div><p id="calendar-empty" class="empty-note">На эту дату задач пока нет.</p><ol id="calendar-task-list" class="todo-list"></ol><section id="calendar-weekly" hidden><h3>На неделю, без конкретного дня</h3><ol id="calendar-weekly-list" class="todo-list"></ol></section></section>
+ <section data-panel-content="tasks" hidden>
+  <div class="panel-section-title"><span id="star-count" aria-label="Количество задач">0</span></div>
+  <nav id="task-filters" class="block-tabs" aria-label="Фильтр задач"><button type="button" data-task-filter="all" aria-pressed="true">Все</button><button type="button" data-task-filter="important" aria-pressed="false">Важные</button><button type="button" data-task-filter="backlog" aria-pressed="false">Бэклог</button><button type="button" data-task-filter="ideas" aria-pressed="false">Идеи</button><button type="button" data-task-filter="archive" aria-pressed="false">Архив</button></nav><input id="task-query" type="search" placeholder="Поиск задач" aria-label="Поиск задач"><p id="star-empty" class="empty-note">В этом списке пока нет задач.</p>
+  <ol id="star-active" class="todo-list"></ol>
+  <details id="star-completed" class="completed-todos"><summary>Сделано <span id="star-done-count">0</span></summary><ol id="star-done" class="todo-list"></ol></details>
+  
+ </section>
+ <section data-panel-content="documents" hidden><input id="document-query" type="search" placeholder="Найти документ" aria-label="Поиск документов"><div id="document-list"></div></section>
+ </div>
+</section>
+<div class="board-bottom"><span id="save-status" role="status">Загружаем карту с сервера…</span><button id="cloud-reload" type="button" hidden>Повторить загрузку</button></div>
+<div class="zoom" role="group" aria-label="Масштаб карты"><button id="fit">Вся карта</button><button id="out" aria-label="Уменьшить масштаб">−</button><output id="scale">100%</output><button id="in" aria-label="Увеличить масштаб">＋</button></div>
+</section>
+</main>
+<dialog id="editor"><form id="node-form" novalidate>
+ <div class="dialog-top"><h2 id="dialog-title">Изменить блок</h2><button type="button" id="close" aria-label="Закрыть">×</button></div>
+ <p id="dialog-path" class="dialog-path"></p>
+ <nav id="block-tabs" class="block-tabs" role="tablist" aria-label="Разделы блока">
+  <button type="button" id="block-tab-overview" role="tab" aria-controls="block-overview" aria-selected="true" data-block-tab="overview">Обзор</button>
+  <button type="button" id="block-tab-tasks" role="tab" aria-controls="block-todos" aria-selected="false" tabindex="-1" data-block-tab="tasks">Задачи</button>
+  <button type="button" id="block-tab-documents" role="tab" aria-controls="block-documents" aria-selected="false" tabindex="-1" data-block-tab="documents">Документы</button>
+ </nav>
+ <section id="block-overview" role="tabpanel" aria-labelledby="block-tab-overview" data-block-content="overview">
+ <label for="title">Название</label><input id="title" maxlength="100" required autocomplete="off">
+ <details id="block-settings"><summary>Связь и цвет</summary>
+  <label for="editor-parent">К какому блоку прикреплён</label><select id="editor-parent"></select>
+  <label for="parent-side">С какой стороны родителя</label><select id="parent-side"><option value="">Автоматически</option><option value="bottom">Снизу</option><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option></select>
+  <p class="dialog-path">Связь можно перетянуть за кружок на краю блока. Отпусти на пустом месте, чтобы отсоединить.</p>
+  <label for="color">Цвет направления</label><select id="color"><option value="">Как у верхней ветки</option><option value="green">Зелёный</option><option value="purple">Сиреневый</option><option value="orange">Оранжевый</option><option value="neutral">Нейтральный</option></select>
+  <p id="color-hint" class="dialog-path" hidden>Название подразделения выделяется цветом. Внутри него цвета сохраняются.</p>
+ </details>
+ <button type="button" id="delete-block" class="danger" hidden>Удалить блок</button>
+ </section>
+ <section id="block-todos" role="tabpanel" aria-labelledby="block-tab-tasks" data-block-content="tasks" hidden>
+  <h3>Задачи блока</h3>
+  <div class="todo-entry"><input id="todo-input" maxlength="500" placeholder="Новое дело" aria-label="Новое дело" autocomplete="off"><button id="todo-add" type="button" aria-label="Добавить дело">＋</button></div>
+  <ul id="todo-active" class="todo-list"></ul>
+  <details id="todo-completed" class="completed-todos"><summary>Сделано <span id="todo-done-count">0</span></summary><ul id="todo-done" class="todo-list"></ul></details>
+  <p class="empty-note">Дела сохраняются сразу. ★ добавляет дело в общий список.</p>
+ </section>
+ <section id="block-documents" role="tabpanel" aria-labelledby="block-tab-documents" data-block-content="documents" hidden><div class="document-actions"><button id="doc-new" type="button">＋ Документ</button><button id="doc-link" type="button">↗ Ссылка</button><button id="doc-upload" type="button">↑ Файл</button><input id="doc-file" type="file" hidden></div><p id="document-upload-status" role="status"></p><div id="block-document-list"></div></section>
+ <div class="dialog-actions"><button type="button" id="cancel">Закрыть</button><button class="primary" type="submit">Сохранить</button></div>
+</form></dialog>
+<dialog id="confirm-delete" aria-labelledby="delete-title" aria-describedby="delete-description"><form method="dialog"><h2 id="delete-title"></h2><p id="delete-description"></p><div class="dialog-actions"><button value="cancel" autofocus>Отмена</button><button value="delete" class="danger">Удалить</button></div></form></dialog>
+<dialog id="confirm-import"><form method="dialog"><h2>Загрузить другую карту?</h2><p id="import-warning">Она заменит карту в этом браузере. Сначала можно скачать текущую.</p><div class="dialog-actions"><button value="cancel">Отмена</button><button value="load" class="primary">Загрузить</button></div></form></dialog>
+<dialog id="task-planner"><form id="task-plan-form" novalidate><div class="dialog-top"><h2 id="task-plan-title">Задача</h2><button type="button" id="task-plan-close" aria-label="Закрыть задачу">×</button></div><p id="task-plan-path" class="dialog-path"></p><button id="task-parent-link" type="button" class="todo-context" hidden></button><label for="task-card-title">Название</label><input id="task-card-title" maxlength="500" required><label for="task-description">Описание</label><textarea id="task-description" rows="3" maxlength="10000"></textarea><label for="task-links">Ссылки — каждая с новой строки</label><textarea id="task-links" rows="2"></textarea><button type="button" id="task-plan-star" aria-pressed="false">☆ Важное</button><p id="task-plan-current" class="empty-note"></p><fieldset class="task-schedule"><legend>Когда планируем?</legend><label><input type="radio" name="schedule" value="today"> Сегодня</label><label><input type="radio" name="schedule" value="tomorrow"> Завтра</label><label><input type="radio" name="schedule" value="week"> На этой неделе</label><label><input type="radio" name="schedule" value="date"> Назначить дату</label><input id="task-plan-date" type="date" aria-label="Дата задачи" hidden><label><input type="radio" name="schedule" value="backlog"> Бэклог — пока не планируем</label><label><input type="radio" name="schedule" value="ideas"> Парковка идей</label></fieldset><div class="task-properties"><label>Состояние<select id="task-status"><option value="not_started">Не начато</option><option value="in_progress">В работе</option><option value="blocked">Ожидает</option><option value="done">Сделано</option></select></label><label>Исполнитель<select id="task-assignee"><option value="">Не назначен</option></select></label></div><details class="task-breakdown"><summary>Декомпозиция — самостоятельные подзадачи</summary><label for="subtask-input">Каждая подзадача с новой строки</label><textarea id="subtask-input" rows="3" placeholder="Первое дело&#10;Второе дело"></textarea><button type="button" id="task-decompose">Разбить на подзадачи</button></details><div id="task-children"></div><p id="task-error" class="form-error" role="alert"></p><div class="dialog-actions"><button id="task-archive" type="button">В архив</button><button type="submit" class="primary">Сохранить</button></div></form></dialog>
+<dialog id="calendar-picker"><div class="dialog-top"><h2>Добавить задачу</h2><button id="calendar-picker-close" type="button" aria-label="Закрыть выбор задач">×</button></div><p id="calendar-picker-date" class="dialog-path"></p><nav class="block-tabs" role="tablist" aria-label="Выбрать задачи"><button type="button" role="tab" data-picker-filter="near" aria-selected="true">Ближайшие</button><button type="button" role="tab" data-picker-filter="important" aria-selected="false">Важные</button><button type="button" role="tab" data-picker-filter="backlog" aria-selected="false">Бэклог</button></nav><input id="calendar-task-query" type="search" placeholder="Найти задачу" aria-label="Поиск задач календаря"><p id="calendar-picker-empty" class="empty-note">В этом списке нет подходящих задач.</p><div id="calendar-picker-list"></div><details class="calendar-new"><summary>＋ Создать новую задачу на эту дату</summary><form id="calendar-new-form"><label for="calendar-new-title">Название</label><input id="calendar-new-title" maxlength="500" required><label for="calendar-new-block">В каком блоке</label><select id="calendar-new-block"></select><button type="submit" class="primary">Создать на выбранную дату</button></form></details></dialog>
+<dialog id="document-editor"><form id="document-form"><div class="dialog-top"><h2>Документ</h2><button type="button" id="document-close" aria-label="Закрыть документ">×</button></div><label for="document-title">Название</label><input id="document-title" maxlength="200" required><div id="document-format" class="document-format" aria-label="Форматирование"><button type="button" data-format="h2">Заголовок</button><button type="button" data-format="strong"><b>Ж</b></button><button type="button" data-format="ul">• Список</button><button type="button" data-format="ol">1. Список</button><button type="button" data-format="check">☑</button><button type="button" data-format="table">Таблица</button><button type="button" data-format="a">Ссылка</button></div><div id="document-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст документа"></div><p id="document-save-status" class="empty-note" role="status"></p><div class="dialog-actions"><button class="primary" type="submit">Сохранить и закрыть</button></div></form></dialog>
+<dialog id="document-link-editor"><form id="document-link-form"><h2>Добавить ссылку</h2><label for="document-link-title">Название</label><input id="document-link-title" maxlength="200" required><label for="document-link-url">Адрес</label><input id="document-link-url" type="url" placeholder="https://" required><div class="dialog-actions"><button type="button" id="document-link-close">Отмена</button><button class="primary" type="submit">Добавить</button></div></form></dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div><script type="module" src="app.js"></script>
+</body></html>
