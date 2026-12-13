@@ -50,7 +50,7 @@ The standalone extraction includes 31 core tests. The initial GitHub Actions run
 
 ## Project status
 
-Early development. This repository is a separate distribution of ATLANT; the private operational workspace, its data and its deployment history are not included. The application interface is currently in Russian. Core automated tests have passed. Browser-based installation checks, a full security review and external agent compatibility remain to be verified.
+Early development. This repository is a separate distribution of ATLANT; the private operational workspace, its data and its deployment history are not included. The application interface is currently in Russian. Core automated tests and a Chromium smoke test have passed. The browser test checks first-run setup, sign-in, unauthorized access, the map, structure, planner, calendar, tasks and documents panels, and reload. A full security review and external agent compatibility remain to be verified.
 
 ## License
 
