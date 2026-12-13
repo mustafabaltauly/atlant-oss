@@ -1,0 +1,76 @@
+name: Browser smoke test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install test browser
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check standalone workspace in Chromium
+        run: |
+          export HOST=127.0.0.1 PORT=4319 ATLANT_PUBLIC_ORIGIN=http://127.0.0.1:4319 ATLANT_ALLOW_HTTP=true
+          export ATLANT_DATA_DIR="$(mktemp -d)"
+          export ATLANT_BOOTSTRAP_TOKEN="$(node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))")"
+          node server/index.mjs > /tmp/atlant-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/atlant-server.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4319/healthz >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const base = 'http://127.0.0.1:4319';
+          const password = 'browser-test-only-password';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:1440,height:900}});
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          try {
+            assert.equal((await fetch(base+'/api/board')).status,401);
+            await page.goto(base+'/setup');
+            await page.locator('#auth-code').fill(process.env.ATLANT_BOOTSTRAP_TOKEN);
+            await page.locator('#auth-name').fill('Test Owner');
+            await page.locator('#auth-username').fill('browser-owner');
+            await page.locator('#auth-password').fill(password);
+            await page.locator('#auth-submit').click();
+            await page.waitForURL('**/board/');
+            await page.locator('#nodes .node-main').first().waitFor({state:'visible'});
+            for (const panel of ['planner','tasks','documents']) {
+              await page.locator('[data-panel="'+panel+'"]').click();
+              await page.locator('[data-panel-content="'+panel+'"]').waitFor({state:'visible'});
+              if (panel==='planner') {
+                await page.locator('[data-calendar-mode="month"]').click();
+                assert.equal(await page.locator('[data-calendar-mode="month"]').getAttribute('aria-selected'),'true');
+              }
+              await page.locator('#panel-close').click();
+            }
+            await page.locator('[data-view="structure"]').click();
+            await page.locator('#structure-tree').waitFor({state:'visible'});
+            await page.locator('[data-view="map"]').click();
+            await page.locator('#nodes .node-main').first().waitFor({state:'visible'});
+            await page.reload();
+            await page.locator('#nodes .node-main').first().waitFor({state:'visible'});
+            const privatePage = await browser.newPage();
+            await privatePage.goto(base+'/board/');
+            await privatePage.waitForURL('**/login');
+            await privatePage.locator('#auth-username').fill('browser-owner');
+            await privatePage.locator('#auth-password').fill(password);
+            await privatePage.locator('#auth-submit').click();
+            await privatePage.waitForURL('**/board/');
+            await privatePage.locator('#nodes .node-main').first().waitFor({state:'visible'});
+            assert.deepEqual(errors,[]);
+            console.log('PASS: setup, sign-in, unauthorized access, map, structure, planner, calendar, tasks and documents panels, reload');
+          } finally { await browser.close(); }
+          JS
