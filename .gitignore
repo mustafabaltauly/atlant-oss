@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.local/
+data/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+.DS_Store
