@@ -46,12 +46,12 @@ The server exposes authenticated MCP and OpenAPI interfaces at `/mcp` and `/api/
 npm test
 ```
 
-The standalone extraction includes selected core tests. These tests have not yet been executed against this distribution.
+The standalone extraction includes 31 core tests. The initial GitHub Actions run passed all 31 tests on Node.js 24. See the Actions tab for current results.
 
 ## Project status
 
-Early development. This repository is a separate distribution of ATLANT; the private operational workspace, its data and its deployment history are not included. The application interface is currently in Russian. Installation, security and external agent compatibility must be verified before public release.
+Early development. This repository is a separate distribution of ATLANT; the private operational workspace, its data and its deployment history are not included. The application interface is currently in Russian. Core automated tests have passed. Browser-based installation checks, a full security review and external agent compatibility remain to be verified.
 
 ## License
 
-A public license will be added after review of source ownership and applicable third-party notices. This private preparation repository is not yet a public open-source release.
+The proposed license for this distribution is MIT (see [LICENSE](LICENSE)). Public release is pending confirmation of source ownership and applicable third-party notices.
